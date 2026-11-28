@@ -14,12 +14,15 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q, Count
 from django.utils import timezone
 from datetime import datetime, timedelta
+from django.conf import settings
+from django.core.mail import send_mail
+from django.db import transaction
 
 
-from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer
+from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer
 
 from .permissions import IsStudent, IsInstructor
-from .models import User, ConsultationSlot, ConsultationBooking, Notification
+from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP
 
 
 class SignInView(APIView):
@@ -537,5 +540,57 @@ class NotificationMarkAllReadView(APIView):
     def post(self, request):
         updated_count = Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
         return Response({'detail': 'All notifications marked as read.', 'updated_count': updated_count}, status=status.HTTP_200_OK)
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data['email'].strip().lower()
+
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+
+        if user:
+            _, otp = PasswordResetOTP.create_for_user(user)
+            send_mail(
+                subject="Your Hourglass Password Reset Code",
+                message=f"Your Hourglass password reset code is {otp}. It expires in 10 minutes.",
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+
+        return Response({"detail": "If an account with that email exists, a reset code has been sent."}, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data['email'].strip().lower()
+        code = serializer.validated_data['code']
+        new_password = serializer.validated_data['new_password']
+
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        otp_obj = None
+
+        if user:
+            otp_obj = PasswordResetOTP.objects.filter(user=user, is_used=False).order_by('-created_at').first()
+
+        if not user or not otp_obj or not otp_obj.verify_code(code):
+            return Response({"detail": "Invalid or expired reset code."}, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            otp_obj.is_used = True
+            otp_obj.save(update_fields=['is_used'])
+            user.set_password(new_password)
+            user.save(update_fields=['password'])
+
+        return Response({"detail": "Password has been reset successfully."}, status=status.HTTP_200_OK)
 
 
