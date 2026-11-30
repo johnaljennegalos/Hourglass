@@ -78,4 +78,51 @@ class AuthService {
     }
   }
 
+  static Future<String> requestPasswordReset(String email) async {
+    try {
+
+      final response = await ApiService.post(
+        '/password-reset/request/',
+        body: {'email': email.trim()},
+      );
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode == 200) {
+        return data['detail'] ?? 'Reset code sent.';
+      } else {
+        throw Exception(data['email']?[0] ?? data['detail'] ?? 'Failed to send reset code.');
+      }
+
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+
+  static Future<String> confirmPasswordReset({required String email, required String code, required String newPassword}) async {
+    try {
+
+      final response = await ApiService.post(
+        '/password-reset/confirm/',
+        body: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'new_password': newPassword
+        }
+      );
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode == 200) {
+        return data['detail'] ?? 'Password reset successful.';
+      } else {
+        throw Exception(data['detail'] ?? data['code']?[0] ?? data['new_password']?[0] ?? data['email']?[0] ?? 'Password reset failed.');
+      }
+
+    } catch (e) {
+      rethrow;
+    }
+  }
+
 }
