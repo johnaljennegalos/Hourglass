@@ -693,7 +693,19 @@ class StudentSelfProfileSerializer(serializers.ModelSerializer):
             'avatar',
         ]
 
-        read_only_fields = ['id', 'email', 'role']
+        read_only_fields = ['id', 'role']
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        current_user = self.instance or (
+            self.context.get('request').user if self.context.get('request') else None
+        )
+        qs = User.objects.filter(email__iexact=email)
+        if current_user and current_user.pk:
+            qs = qs.exclude(pk=current_user.pk)
+        if qs.exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return email
 
     def validate_student_id(self, value):
         if self.instance and self.instance.student_id and self.instance.student_id != value:
