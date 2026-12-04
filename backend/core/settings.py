@@ -133,7 +133,15 @@ STATIC_URL = 'static/'
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': os.environ.get('MAILER_HOST', 'in-v3.mailjet.com'),
+            'port': int(os.environ.get('MAILER_PORT', 587)),
+            'username': os.environ.get('MAILER_USER', ''),
+            'password': os.environ.get('MAILER_PASSWORD', ''),
+            'use_tls': True,
+            'timeout': 10
+        },
     },
 }
 
@@ -163,4 +171,7 @@ ALLOWED_HOSTS = ['*']
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-DEFAULT_FROM_EMAIL = 'Hourglass <noreply@hourglass.app>'
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    'Hourglass Support <galosjohnaljenne@gmail.com>',
+)
