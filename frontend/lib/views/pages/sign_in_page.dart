@@ -186,7 +186,12 @@ class _SignInPageState extends State<SignInPage> {
                             ),
                             TextButton(
                               onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordPage()));
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const ForgotPasswordPage()
+                                    )
+                                );
                               },
                               child: Text(
                                 'Forgot Password?'
