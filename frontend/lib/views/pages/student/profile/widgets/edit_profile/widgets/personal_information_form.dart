@@ -52,32 +52,39 @@ class _PersonalInformationFormState extends State<PersonalInformationForm> {
   ];
 
   Future<void> _loadProfileData() async {
-    final data = await StudentService.getProfile();
-    if (data != null && mounted) {
+    try {
+      final data = await StudentService.getProfile();
+      if (!mounted) return;
+
+      if (data == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to load profile. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
 
       final Map<String, dynamic>? studentData = data['student'];
 
       if (studentData != null) {
-        setState(() {
-          firstNameController.text = studentData['first_name'] ?? '';
-          lastNameController.text = studentData['last_name'] ?? '';
-          emailController.text = studentData['email'] ?? '';
-          addressController.text = studentData['address'] ?? '';
-          contactNumberController.text = studentData['contact_number'] ?? '';
+        firstNameController.text = studentData['first_name'] ?? '';
+        lastNameController.text = studentData['last_name'] ?? '';
+        emailController.text = studentData['email'] ?? '';
+        addressController.text = studentData['address'] ?? '';
+        contactNumberController.text = studentData['contact_number'] ?? '';
+        studentIDController.text = studentData['student_id'] ?? '';
+        yearLevelController.text = studentData['year_level']?.toString() ?? '';
+        sectionController.text = studentData['section'] ?? '';
 
-          studentIDController.text = studentData['student_id'] ?? '';
-
-          yearLevelController.text = studentData['year_level']?.toString() ?? '';
-          sectionController.text = studentData['section'] ?? '';
-
-          final String? courseFromApi = studentData['course'];
-          if (courseOptions.any((c) => c['value'] == courseFromApi)) {
-            selectedCourse = courseFromApi;
-          }
-
-          isLoading = false;
-        });
-      } else {
+        final String? courseFromApi = studentData['course'];
+        if (courseOptions.any((c) => c['value'] == courseFromApi)) {
+          selectedCourse = courseFromApi;
+        }
+      }
+    } finally {
+      if (mounted) {
         setState(() => isLoading = false);
       }
     }
@@ -177,7 +184,7 @@ class _PersonalInformationFormState extends State<PersonalInformationForm> {
           SizedBox(height: 2,),
           TextFormField(
             controller: emailController,
-            enabled: false,
+            // enabled: false,
             style: const TextStyle(color: Colors.black87),
             decoration: const InputDecoration(
               labelText: 'Email',
@@ -252,6 +259,7 @@ class _PersonalInformationFormState extends State<PersonalInformationForm> {
                   final Map<String, dynamic> updateData = {
                     'first_name': firstNameController.text.trim(),
                     'last_name': lastNameController.text.trim(),
+                    'email': emailController.text.trim(),
                     'address': addressController.text.trim(),
                     'contact_number': contactNumberController.text.trim(),
                     'student_id': studentIDController.text.trim(),

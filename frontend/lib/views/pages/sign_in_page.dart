@@ -7,6 +7,7 @@ import 'package:hourglass/services/auth_service.dart';
 import 'package:hourglass/views/pages/student/student_dashboard.dart';
 import 'package:hourglass/views/pages/instructor/instructor_dashboard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hourglass/views/pages/auth/forgot_password_page.dart';
 
 
 class SignInPage extends StatefulWidget {
@@ -185,7 +186,12 @@ class _SignInPageState extends State<SignInPage> {
                             ),
                             TextButton(
                               onPressed: () {
-                                // TODO
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const ForgotPasswordPage()
+                                    )
+                                );
                               },
                               child: Text(
                                 'Forgot Password?'
