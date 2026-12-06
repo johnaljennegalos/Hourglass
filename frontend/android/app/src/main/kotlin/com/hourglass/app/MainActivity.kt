@@ -1,4 +1,4 @@
-package com.example.parsu_consult_frontend
+package com.hourglass.app
 
 import io.flutter.embedding.android.FlutterActivity
 
