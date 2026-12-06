@@ -898,3 +898,12 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     def validate_new_password(self, value):
         validate_password(value)
         return value
+
+
+class GoogleAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField(required=True, allow_blank=False)
+    role = serializers.ChoiceField(
+        choices = ['Student', 'Instructor'],
+        required=False,
+        allow_null=True,
+    )
