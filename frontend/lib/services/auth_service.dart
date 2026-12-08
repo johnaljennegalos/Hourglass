@@ -77,7 +77,11 @@ class AuthService {
     } finally {
       await _storage.deleteAll();
       _accessToken = null;
-      await GoogleSignIn.instance.signOut();
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (e) {
+        print('Google sign-out failed: $e');
+      }
     }
   }
 
@@ -170,11 +174,13 @@ class AuthService {
           await _storage.write(key: 'jwt_access', value: responseData['access']);
           await _storage.write(key: 'jwt_refresh', value: responseData['refresh']);
           await _storage.write(key: 'role', value: responseData['role']);
-          await _storage.write(key: 'id', value: responseData['id']);
+          await _storage.write(key: 'id', value: responseData['id']?.toString());
+
+          _accessToken = responseData['access'];
         }
         return responseData;
       } else {
-        throw Exception(responseData['detail'] ?? responseData['id_token']?[0] ?? responseData['role']?[0]);
+        throw Exception(responseData['detail'] ?? responseData['id_token']?[0] ?? responseData['role']?[0] ?? 'Google authentication failed.');
       }
 
     } catch (e) {
