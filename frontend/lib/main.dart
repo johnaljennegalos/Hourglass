@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:hourglass/views/pages/welcome_page.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:hourglass/core/constants/auth_constants.dart';
 
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await GoogleSignIn.instance.initialize(
+      serverClientId: AuthConstants.googleWebClientId,
+  );
+
   runApp(const MyApp());
 }
 
