@@ -15,6 +15,22 @@ class RoleSelectionPage extends StatefulWidget {
 }
 
 class _RoleSelectionPageState extends State<RoleSelectionPage> {
+
+  Future<void> _onRoleSelected(String role) async {
+    if (widget.googleIdToken == null) {
+      if (role == 'ST') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return StudentRegistrationPage();
+            },
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
