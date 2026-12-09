@@ -903,7 +903,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 class GoogleAuthSerializer(serializers.Serializer):
     id_token = serializers.CharField(required=True, allow_blank=False)
     role = serializers.ChoiceField(
-        choices = ['Student', 'Instructor'],
+        choices = ['ST', 'IN'],
         required=False,
         allow_null=True,
     )

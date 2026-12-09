@@ -24,6 +24,7 @@ class _SignInPageState extends State<SignInPage> {
 
   bool _obscureText = true;
   bool _rememberMe = false;
+  bool _isGoogleLoading = false;
 
   @override
   void dispose () {
@@ -49,6 +50,64 @@ class _SignInPageState extends State<SignInPage> {
         usernameController.text = prefs.getString('saved_username') ?? '';
       }
     });
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isGoogleLoading = true;
+    });
+
+    try {
+      final idToken = await AuthService.getGoogleIdToken();
+
+      if (idToken == null) return;
+
+      final result = await AuthService.authenticateWithGoogle(idToken, null);
+
+      if (!mounted) return;
+
+      if (result['needs_role_selection'] == false) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        final role = result['role'];
+        if (role == 'ST') {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const StudentDashboard()),
+                (route) => false,
+          );
+        }
+
+        if (role == 'IN') {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const InstructorDashboard()),
+                (route) => false,
+          );
+        }
+      } else {
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => const RoleSelectionPage(googleIdToken: idToken, email, firstname)
+            )
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Network error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGoogleLoading = false;
+        });
+      }
+    }
   }
 
   @override
