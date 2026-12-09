@@ -88,7 +88,7 @@ class _SignInPageState extends State<SignInPage> {
         Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (_) => const RoleSelectionPage(googleIdToken: idToken, email, firstname)
+                builder: (_) => RoleSelectionPage(googleIdToken: idToken, email: result['email'], firstname: result['first_name'], lastname: result['last_name'])
             )
         );
       }
@@ -412,15 +412,21 @@ class _SignInPageState extends State<SignInPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 20.0),
               child: OutlinedButton.icon(
-                onPressed: () {
-                  // TODO
-                },
-                icon: const FaIcon(
+                onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
+                icon: _isGoogleLoading ? const SizedBox.shrink() : const FaIcon(
                   FontAwesomeIcons.google,
                   color: Color(0xFF2563EB),
                   size: 20.0,
                 ),
-                label: Text('Sign in with Google'),
+                label: _isGoogleLoading
+                    ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.0,
+                      ),
+                    )
+                    : Text('Sign in with Google'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50.0),
                   foregroundColor: Colors.black87,

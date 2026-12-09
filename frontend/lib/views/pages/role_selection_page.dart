@@ -3,9 +3,18 @@ import 'package:lottie/lottie.dart';
 import 'package:hourglass/views/pages/student/student_registration_page.dart';
 import 'package:hourglass/views/pages/instructor/instructor_registration_page.dart';
 
-class RoleSelectionPage extends StatelessWidget {
-  const RoleSelectionPage({super.key});
+class RoleSelectionPage extends StatefulWidget {
+  final String? googleIdToken;
+  final String? email;
+  final String? firstname;
+  final String? lastname;
+  const RoleSelectionPage({super.key, this.googleIdToken, this.email, this.firstname, this.lastname});
 
+  @override
+  State<RoleSelectionPage> createState() => _RoleSelectionPageState();
+}
+
+class _RoleSelectionPageState extends State<RoleSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -19,7 +28,7 @@ class RoleSelectionPage extends StatelessWidget {
                 SizedBox(height: 40.0,),
                 Lottie.asset('assets/lotties/role_select.json'),
                 SizedBox(height: 10.0),
-                Text('Hi, please select your role.', style: TextStyle(
+                Text('Hi ${widget.firstname}, please select your role.', style: TextStyle(
                     fontWeight: FontWeight.normal,
                     fontSize: 16.0,
                     color: Colors.black54,
