@@ -85,6 +85,10 @@ class AuthService {
     }
   }
 
+  static Future<String?> getSavedRole() async {
+    return await _storage.read(key: 'role');
+  }
+
   static Future<String> requestPasswordReset(String email) async {
     try {
 
