@@ -63,7 +63,7 @@ class AuthService {
 
   static Future<void> logout() async {
     try{
-      final String? refreshToken = await _storage.read(key: 'refresh_token');
+      final String? refreshToken = await _storage.read(key: 'jwt_refresh');
       if(refreshToken != null && _accessToken != null) {
         await ApiService.post(
           '/auth/logout/',
