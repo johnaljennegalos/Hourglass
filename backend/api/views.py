@@ -632,6 +632,12 @@ class GoogleAuthView(APIView):
         user = User.objects.filter(email=email).first()
 
         if user is not None:
+            if not user.is_active:
+                return Response(
+                    {"detail": "This account has been deactivated. Please contact support."},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
             refresh = RefreshToken.for_user(user)
             return Response(
                 {
@@ -643,6 +649,7 @@ class GoogleAuthView(APIView):
                 },
                 status=status.HTTP_200_OK
             )
+
 
         role = serializer.validated_data.get('role')
         if role:
