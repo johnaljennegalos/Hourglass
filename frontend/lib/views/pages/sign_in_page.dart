@@ -24,6 +24,7 @@ class _SignInPageState extends State<SignInPage> {
 
   bool _obscureText = true;
   bool _rememberMe = false;
+  bool _isGoogleLoading = false;
 
   @override
   void dispose () {
@@ -49,6 +50,64 @@ class _SignInPageState extends State<SignInPage> {
         usernameController.text = prefs.getString('saved_username') ?? '';
       }
     });
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isGoogleLoading = true;
+    });
+
+    try {
+      final idToken = await AuthService.getGoogleIdToken();
+
+      if (idToken == null) return;
+
+      final result = await AuthService.authenticateWithGoogle(idToken, null);
+
+      if (!mounted) return;
+
+      if (result['needs_role_selection'] == false) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        final role = result['role'];
+        if (role == 'ST') {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const StudentDashboard()),
+                (route) => false,
+          );
+        }
+
+        if (role == 'IN') {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const InstructorDashboard()),
+                (route) => false,
+          );
+        }
+      } else {
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => RoleSelectionPage(googleIdToken: idToken, email: result['email'], firstname: result['first_name'], lastname: result['last_name'])
+            )
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Network error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGoogleLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -353,15 +412,21 @@ class _SignInPageState extends State<SignInPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 20.0),
               child: OutlinedButton.icon(
-                onPressed: () {
-                  // TODO
-                },
-                icon: const FaIcon(
+                onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
+                icon: _isGoogleLoading ? const SizedBox.shrink() : const FaIcon(
                   FontAwesomeIcons.google,
                   color: Color(0xFF2563EB),
                   size: 20.0,
                 ),
-                label: Text('Sign in with Google'),
+                label: _isGoogleLoading
+                    ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.0,
+                      ),
+                    )
+                    : Text('Sign in with Google'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50.0),
                   foregroundColor: Colors.black87,

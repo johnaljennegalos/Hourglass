@@ -4,7 +4,11 @@ from logging import raiseExceptions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from google.oauth2 import id_token
 from rest_framework.permissions import AllowAny
+from django.conf import settings
+from google.auth.transport import requests as google_requests
+from google.auth.transport import requests
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework import generics, mixins
 from rest_framework.permissions import IsAuthenticated
@@ -19,7 +23,7 @@ from django.core.mail import send_mail
 from django.db import transaction
 
 
-from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer
+from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, GoogleAuthSerializer
 
 from .permissions import IsStudent, IsInstructor
 from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP
@@ -594,3 +598,90 @@ class PasswordResetConfirmView(APIView):
         return Response({"detail": "Password has been reset successfully."}, status=status.HTTP_200_OK)
 
 
+class GoogleAuthView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        token = serializer.validated_data['id_token']
+
+        try:
+            idinfo = id_token.verify_oauth2_token(
+                token,
+                requests.Request(),
+                settings.GOOGLE_WEB_CLIENT_ID
+            )
+        except ValueError:
+            return Response(
+                {"detail": "Invalid or expired Google token."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        if not idinfo.get("email_verified"):
+            return Response(
+                {"detail": "Google email address is not verified."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        email = idinfo["email"].lower()
+        first_name = idinfo.get("given_name", "")
+        last_name = idinfo.get("family_name", "")
+
+
+        user = User.objects.filter(email=email).first()
+
+        if user is not None:
+            if not user.is_active:
+                return Response(
+                    {"detail": "This account has been deactivated. Please contact support."},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
+            refresh = RefreshToken.for_user(user)
+            return Response(
+                {
+                    'access': str(refresh.access_token),
+                    'refresh': str(refresh),
+                    'needs_role_selection': False,
+                    'id': user.id,
+                    'role': user.role
+                },
+                status=status.HTTP_200_OK
+            )
+
+
+        role = serializer.validated_data.get('role')
+        if role:
+            user = User.objects.create_user(
+                email=email,
+                first_name=first_name,
+                last_name=last_name,
+                role=role,
+                password=None,
+                username=email
+            )
+
+            user.set_unusable_password()
+            user.save()
+            refresh = RefreshToken.for_user(user)
+            return Response(
+                {
+                    'access': str(refresh.access_token),
+                    'refresh': str(refresh),
+                    'needs_role_selection': False,
+                    'id': user.id,
+                    'role': user.role
+                },
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            {
+                'needs_role_selection': True,
+                'email': email,
+                'first_name': first_name,
+                'last_name': last_name,
+            },
+            status=status.HTTP_200_OK
+        )

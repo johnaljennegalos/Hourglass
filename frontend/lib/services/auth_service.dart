@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:google_sign_in/google_sign_in.dart';
+
 import '../services/api_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -61,7 +63,7 @@ class AuthService {
 
   static Future<void> logout() async {
     try{
-      final String? refreshToken = await _storage.read(key: 'refresh_token');
+      final String? refreshToken = await _storage.read(key: 'jwt_refresh');
       if(refreshToken != null && _accessToken != null) {
         await ApiService.post(
           '/auth/logout/',
@@ -75,7 +77,16 @@ class AuthService {
     } finally {
       await _storage.deleteAll();
       _accessToken = null;
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (e) {
+        print('Google sign-out failed: $e');
+      }
     }
+  }
+
+  static Future<String?> getSavedRole() async {
+    return await _storage.read(key: 'role');
   }
 
   static Future<String> requestPasswordReset(String email) async {
@@ -118,6 +129,62 @@ class AuthService {
         return data['detail'] ?? 'Password reset successful.';
       } else {
         throw Exception(data['detail'] ?? data['code']?[0] ?? data['new_password']?[0] ?? data['email']?[0] ?? 'Password reset failed.');
+      }
+
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  static Future<String?> getGoogleIdToken() async {
+
+    try {
+      final count = await GoogleSignIn.instance.authenticate();
+      final idToken = count.authentication.idToken;
+
+      if(idToken != null) {
+        return idToken;
+      } else {
+        throw Exception();
+      }
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled){
+        return null;
+      } else {
+        rethrow;
+      }
+    }
+
+  }
+
+
+  static Future<Map<String, dynamic>> authenticateWithGoogle(String idToken, String? role) async {
+    try {
+
+      Map<String, dynamic> data = {
+        'id_token': idToken,
+        if (role != null) 'role': role,
+      };
+
+      final response = await ApiService.post(
+        '/auth/google/',
+        body: data
+      );
+
+      final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if(response.statusCode == 200) {
+        if (responseData['needs_role_selection'] == false){
+          await _storage.write(key: 'jwt_access', value: responseData['access']);
+          await _storage.write(key: 'jwt_refresh', value: responseData['refresh']);
+          await _storage.write(key: 'role', value: responseData['role']);
+          await _storage.write(key: 'id', value: responseData['id']?.toString());
+
+          _accessToken = responseData['access'];
+        }
+        return responseData;
+      } else {
+        throw Exception(responseData['detail'] ?? responseData['id_token']?[0] ?? responseData['role']?[0] ?? 'Google authentication failed.');
       }
 
     } catch (e) {

@@ -1,19 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:hourglass/services/auth_service.dart';
+import 'package:hourglass/views/pages/instructor/instructor_dashboard.dart';
+import 'package:hourglass/views/pages/student/student_dashboard.dart';
 import 'package:hourglass/views/pages/welcome_page.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:hourglass/core/constants/auth_constants.dart';
 
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await GoogleSignIn.instance.initialize(
+      serverClientId: AuthConstants.googleWebClientId,
+  );
+
+  final isLoggedIn = await AuthService.tryAutoLogin();
+  Widget initialScreen = const WelcomePage();
+
+  if (isLoggedIn) {
+    final role = await AuthService.getSavedRole();
+
+    if (role == 'ST') {
+      initialScreen = StudentDashboard();
+    } else if (role == 'IN') {
+      initialScreen = InstructorDashboard();
+    } else {
+      initialScreen = WelcomePage();
+    }
+  }
+
+
+  runApp(MyApp(initialScreen: initialScreen));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final Widget initialScreen;
+  const MyApp({super.key, this.initialScreen = const WelcomePage()});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: const WelcomePage(),
+      home: initialScreen,
     );
   }
 }
