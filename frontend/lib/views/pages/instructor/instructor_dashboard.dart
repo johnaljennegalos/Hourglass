@@ -66,7 +66,7 @@ class _InstructorDashboardState extends State<InstructorDashboard> {
         key: ValueKey(_bookingsInitialTab),
         // initialTabIndex: _bookingsInitialTab,
       ),
-      InstructorNotificationPage(),
+      InstructorNotificationPage(onUnreadCountChange: _fetchUnreadCount),
       InstructorProfile()
     ];
 

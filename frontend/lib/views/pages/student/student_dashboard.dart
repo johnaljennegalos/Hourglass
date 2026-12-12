@@ -68,7 +68,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
         key: ValueKey(_bookingsInitialTab),
         initialTabIndex: _bookingsInitialTab,
       ),
-      const StudentNotificationsPage(),
+      StudentNotificationsPage(onUnreadCountChange: _fetchUnreadCount),
       const StudentProfile(),
     ];
 
