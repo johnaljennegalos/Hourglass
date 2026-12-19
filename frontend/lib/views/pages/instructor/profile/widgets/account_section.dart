@@ -46,15 +46,6 @@ class AccountSection extends StatelessWidget {
                   );
                 },
               ),
-              Divider(),
-              ListTile(
-                leading: Icon(Icons.history, color: Colors.blue,),
-                title: Text('Consultation History'),
-                trailing: Icon(Icons.keyboard_arrow_right),
-                onTap: () {
-                  //route to edit
-                },
-              ),
             ],
           ),
         ),
