@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hourglass/views/pages/student/profile/widgets/notif_actions/notification_settings_page.dart';
+import 'package:hourglass/views/pages/notif_actions/notification_settings_page.dart';
 
 class PreferenceSection extends StatelessWidget {
   const PreferenceSection({super.key});

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:hourglass/services/auth_service.dart';
+import 'package:hourglass/services/api_service.dart';
 
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key});
@@ -15,6 +18,19 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   @override
   void initState(){
     super.initState();
+    _loadPreference();
+  }
+
+  Future<void> _loadPreference() async {
+    final localToken = AuthService.accessToken;
+
+    if (localToken == null) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+
+    final response = ApiService.get(endpoint)
   }
 
   @override
