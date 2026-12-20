@@ -23,10 +23,10 @@ from django.core.mail import send_mail
 from django.db import transaction
 
 
-from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, GoogleAuthSerializer
+from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, GoogleAuthSerializer, NotificationPreferenceSerializer
 
 from .permissions import IsStudent, IsInstructor
-from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP
+from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP, NotificationPreference
 
 
 class SignInView(APIView):
@@ -685,3 +685,21 @@ class GoogleAuthView(APIView):
             },
             status=status.HTTP_200_OK
         )
+
+
+class NotificationPreferenceView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        pref = NotificationPreference.objects.get_or_create(user=request.user)
+        serializer = NotificationPreferenceSerializer(pref)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        pref = NotificationPreference.objects.get_or_create(user=request.user)
+        serializer = NotificationPreferenceSerializer(pref, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(serializer.data, status=status.HTTP_200_OK)

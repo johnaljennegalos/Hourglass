@@ -2,7 +2,7 @@ from enum import nonmember
 from getpass import fallback_getpass
 
 from rest_framework import serializers
-from .models import User, ConsultationSlot, Notification, ConsultationBooking, PasswordResetOTP
+from .models import User, ConsultationSlot, Notification, ConsultationBooking, PasswordResetOTP, NotificationPreference
 from django.db import transaction
 from django.db.models import Q
 from django.contrib.auth.password_validation import validate_password
@@ -885,6 +885,13 @@ class NotificationMarkReadSerializer(serializers.ModelSerializer):
         model = Notification
         fields = ['id', 'is_read']
         read_only_fields = ['id']
+
+
+class NotificationPreferenceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NotificationPreference
+        fields = ['in_app_enabled', 'email_enabled', 'push_enabled', 'updated_at']
+        read_only_fields = ['updated_at']
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
