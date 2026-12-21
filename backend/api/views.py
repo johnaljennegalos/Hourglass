@@ -27,6 +27,7 @@ from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, 
 
 from .permissions import IsStudent, IsInstructor
 from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP, NotificationPreference
+from .notifications import send_notification
 
 
 class SignInView(APIView):
