@@ -20,7 +20,6 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   void initState(){
     super.initState();
     _loadPreference();
-    _updatePreference();
   }
 
   Future<void> _loadPreference() async {
@@ -29,8 +28,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     if (localToken == null) {
       setState(() {
         isLoading = false;
-        return;
       });
+
+      return;
     }
 
     final data = await NotificationService().getPreferences();
@@ -39,12 +39,14 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
     if (data != null) {
       setState(() {
-        inAppEnabled = data['in_app_enabled'] ?? false;
+        inAppEnabled = data['in_app_enabled'] ?? true;
         emailEnabled = data['email_enabled'] ?? false;
       });
     }
 
-    isLoading = false;
+    setState(() {
+      isLoading = false;
+    });
 
   }
 
@@ -54,8 +56,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     if (localToken == null) {
       setState(() {
         isLoading = false;
-        return;
       });
+
+      return;
     }
 
     final success = await NotificationService().updatePreference(field, value);
@@ -64,16 +67,20 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
     if (!success) {
       setState(() {
-        inAppEnabled = !value;
-        emailEnabled = !value;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('An error occurred: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (field == 'in_app_enabled'){
+          inAppEnabled = value;
+        } else if (field == 'email_enabled') {
+          emailEnabled = value;
+        }
       });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update notification preference. Please try again.'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
 
   }
@@ -91,15 +98,19 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
           SwitchListTile(
             title: Text('In-App Notifications'),
             subtitle: Text('Alerts inside the app'),
-            value: inAppNotif,
-            onChanged: onChanged,
+            value: inAppEnabled,
+            onChanged: (bool newValue) {
+              _updatePreference('in_app_enabled', newValue);
+            },
           ),
           Divider(),
           SwitchListTile(
             title: Text('Email Notifications'),
             subtitle: Text('Booking updates via email'),
-            value: emailNotif,
-            onChanged: onChanged,
+            value: emailEnabled,
+            onChanged: (bool newValue) {
+              _updatePreference('email_enabled', newValue);
+            },
           ),
         ],
       ),
