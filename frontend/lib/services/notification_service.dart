@@ -157,5 +157,36 @@ class NotificationService {
     }
   }
 
+  Future<bool> updatePreference(String field, bool value) async {
+
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot update notification preferences: User is not authenticated.');
+      return false;
+    }
+
+    try {
+
+      final response = await ApiService.patch(
+        '/notifications/preferences/',
+        token: authToken,
+        body: {field: value}
+      );
+
+      if(response.statusCode == 200) {
+        return true;
+      } else {
+        print('Notification preference update failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+
+    } catch (e) {
+      print('An error occurred while updating notification preference: $e');
+      return false;
+    }
+
+  }
+
 
 }
