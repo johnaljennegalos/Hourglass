@@ -210,7 +210,16 @@ class ConsultationBookingListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         booking = serializer.save(student=self.request.user)
         slot = booking.slot
-        Notification.objects.create(
+        # Notification.objects.create(
+        #     recipient=slot.teacher,
+        #     booking=booking,
+        #     title='New Consultation Request',
+        #     message=(
+        #         f"{booking.student.first_name} {booking.student.last_name} "
+        #         f"requested a consultation on {slot.date} at {slot.start_time.strftime('%I:%M %p')}."
+        #     ),
+        # )
+        send_notification(
             recipient=slot.teacher,
             booking=booking,
             title='New Consultation Request',
@@ -230,7 +239,16 @@ class ConsultationBookingCancelView(generics.UpdateAPIView):
     def perform_update(self, serializer):
         booking = serializer.save(status='CANCELLED')
         slot = booking.slot
-        Notification.objects.create(
+        # Notification.objects.create(
+        #     recipient=slot.teacher,
+        #     booking=booking,
+        #     title="Booking Cancelled",
+        #     message=(
+        #         f"{booking.student.first_name} {booking.student.last_name} "
+        #         f"cancelled their consultation on {slot.date} at {slot.start_time.strftime('%I:%M %p')}."
+        #     ),
+        # )
+        send_notification(
             recipient=slot.teacher,
             booking=booking,
             title="Booking Cancelled",
@@ -349,14 +367,26 @@ class InstructorBookingDecisionView(generics.UpdateAPIView):
         teacher_name = f'{slot.teacher.first_name} {slot.teacher.last_name}'
 
         if booking.status == 'CONFIRMED':
-            Notification.objects.create(
+            # Notification.objects.create(
+            #     recipient=booking.student,
+            #     booking=booking,
+            #     title="Booking Confirmed",
+            #     message=f"Your consultation with {teacher_name} on {slot.date} at {slot.start_time.strftime('%I:%M %p')} has been confirmed.",
+            # )
+            send_notification(
                 recipient=booking.student,
                 booking=booking,
                 title="Booking Confirmed",
                 message=f"Your consultation with {teacher_name} on {slot.date} at {slot.start_time.strftime('%I:%M %p')} has been confirmed.",
             )
         elif booking.status == 'REJECTED':
-            Notification.objects.create(
+            # Notification.objects.create(
+            #     recipient=booking.student,
+            #     booking=booking,
+            #     title="Booking Declined",
+            #     message=f"Your consultation with {teacher_name} on {slot.date} was declined. Reason: {booking.rejection_reason}",
+            # )
+            send_notification(
                 recipient=booking.student,
                 booking=booking,
                 title="Booking Declined",
@@ -379,14 +409,26 @@ class InstructorBookingAttendanceView(generics.UpdateAPIView):
         teacher_name = f"{slot.teacher.first_name} {slot.teacher.last_name}"
 
         if booking.status == 'COMPLETED':
-            Notification.objects.create(
+            # Notification.objects.create(
+            #     recipient=booking.student,
+            #     booking=booking,
+            #     title="Consultation Completed",
+            #     message=f"Your consultation with {teacher_name} on {slot.date} has been marked as completed.",
+            # )
+            send_notification(
                 recipient=booking.student,
                 booking=booking,
                 title="Consultation Completed",
                 message=f"Your consultation with {teacher_name} on {slot.date} has been marked as completed.",
             )
         elif booking.status == 'NO SHOW':
-            Notification.objects.create(
+            # Notification.objects.create(
+            #     recipient=booking.student,
+            #     booking=booking,
+            #     title="Marked as No Show",
+            #     message=f"You were marked as a no-show for your consultation with {teacher_name} on {slot.date}.",
+            # )
+            send_notification(
                 recipient=booking.student,
                 booking=booking,
                 title="Marked as No Show",
