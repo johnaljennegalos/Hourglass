@@ -63,16 +63,20 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
     final success = await NotificationService().updatePreference(field, value);
 
+    setState(() {
+      if (field == 'in_app_enabled'){
+        inAppEnabled = value;
+      } else if (field == 'email_enabled') {
+        emailEnabled = value;
+      }
+    });
+
     if (!mounted) return;
 
     if (!success) {
       setState(() {
-
-        if (field == 'in_app_enabled'){
-          inAppEnabled = value;
-        } else if (field == 'email_enabled') {
-          emailEnabled = value;
-        }
+        inAppEnabled = !value;
+        emailEnabled = !value;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(

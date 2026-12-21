@@ -691,13 +691,13 @@ class NotificationPreferenceView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        pref = NotificationPreference.objects.get_or_create(user=request.user)
+        pref, _ = NotificationPreference.objects.get_or_create(user=request.user)
         serializer = NotificationPreferenceSerializer(pref)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def patch(self, request):
-        pref = NotificationPreference.objects.get_or_create(user=request.user)
+        pref, _ = NotificationPreference.objects.get_or_create(user=request.user)
         serializer = NotificationPreferenceSerializer(pref, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
