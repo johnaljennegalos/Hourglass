@@ -126,4 +126,36 @@ class NotificationService {
     }
 
   }
+
+  Future<Map<String, dynamic>?> getPreferences() async {
+
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot fetch notification preferences: User is not authenticated.');
+      return null;
+    }
+
+    try {
+
+      final response = await ApiService.get(
+        '/notifications/preferences/',
+        token: authToken
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return data;
+      } else {
+        print('Notification fetch failed: (${response.statusCode}): ${response.body}');
+        return null;
+      }
+
+    } catch (e) {
+      print('An error occurred while fetching notification preference: $e');
+      return null;
+    }
+  }
+
+
 }
