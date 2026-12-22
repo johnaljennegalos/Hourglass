@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hourglass/views/pages/notif_actions/notification_settings_page.dart';
 
 class PreferenceSection extends StatelessWidget {
   const PreferenceSection({super.key});
@@ -19,6 +20,10 @@ class PreferenceSection extends StatelessWidget {
                 trailing: Icon(Icons.keyboard_arrow_right),
                 onTap: () {
                   //route to edit
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => NotificationSettingsPage())
+                  );
                 },
               ),
               Divider(),
