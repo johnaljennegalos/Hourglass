@@ -212,3 +212,12 @@ class NotificationPreference(models.Model):
 
     def __str__(self):
         return f"{self.user.email}"
+
+
+class DeviceToken(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='device_tokens',)
+    token = models.CharField(unique=True, max_length=255)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} - {self.token[:15]}..."
