@@ -26,7 +26,7 @@ from django.db import transaction
 from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, GoogleAuthSerializer, NotificationPreferenceSerializer
 
 from .permissions import IsStudent, IsInstructor
-from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP, NotificationPreference
+from .models import User, ConsultationSlot, ConsultationBooking, Notification, PasswordResetOTP, NotificationPreference, DeviceToken
 from .notifications import send_notification
 
 
@@ -746,3 +746,38 @@ class NotificationPreferenceView(APIView):
         serializer.save()
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class RegisterEndpoint(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        token = request.data.get('token')
+        if not token:
+            return Response({'error': 'Token is required'}, status=400)
+
+        DeviceToken.objects.update_or_create(
+            token=token, defaults={"user": request.user}
+        )
+
+        return Response(
+            {"detail": "Device token registered successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class UnregisterEndpoint(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        token = request.data.get('token')
+        if token:
+            DeviceToken.objects.filter(
+                token=token, user=request.user
+            ).delete()
+
+        return Response(
+            {"detail": "Device token unregistered successfully."},
+            status=status.HTTP_200_OK,
+        )
+
