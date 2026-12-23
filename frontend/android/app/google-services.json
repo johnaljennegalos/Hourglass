@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "923669361814",
+    "project_id": "hourglass-push-notif",
+    "storage_bucket": "hourglass-push-notif.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:923669361814:android:f6180f1d4319c5662bfeb7",
+        "android_client_info": {
+          "package_name": "com.hourglass.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9MOJ61oE9N1QDqnCx-17PKz7aG_JBYzI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
