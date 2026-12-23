@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import StudentLoginView, StudentRegisterView, InstructorLoginView, InstructorRegisterView, InstructorListView, InstructorDetailView, ConsultationSlotListCreateView, ConsultationSlotDetailView, AvailableSlotListView, ConsultationBookingListCreateView, ConsultationBookingCancelView, StudentBookingHistoryView, InstructorRosterView, AttendanceUpdateView, StudentProfileMetricView, InstructorSlotListCreateView, InstructorSlotDetailView, InstructorBookingListView, InstructorBookingDecisionView, InstructorBookingAttendanceView, InstructorAnalyticsView, InstructorProfileView, SignInView, logoutView, StudentProfileView, NotificationListView, NotificationUnreadCountView, NotificationMarkReadView, NotificationMarkAllReadView, PasswordResetConfirmView, PasswordResetRequestView, GoogleAuthView, NotificationPreferenceView
+from .views import StudentLoginView, StudentRegisterView, InstructorLoginView, InstructorRegisterView, InstructorListView, InstructorDetailView, ConsultationSlotListCreateView, ConsultationSlotDetailView, AvailableSlotListView, ConsultationBookingListCreateView, ConsultationBookingCancelView, StudentBookingHistoryView, InstructorRosterView, AttendanceUpdateView, StudentProfileMetricView, InstructorSlotListCreateView, InstructorSlotDetailView, InstructorBookingListView, InstructorBookingDecisionView, InstructorBookingAttendanceView, InstructorAnalyticsView, InstructorProfileView, SignInView, logoutView, StudentProfileView, NotificationListView, NotificationUnreadCountView, NotificationMarkReadView, NotificationMarkAllReadView, PasswordResetConfirmView, PasswordResetRequestView, GoogleAuthView, NotificationPreferenceView, RegisterEndpoint, UnregisterEndpoint
 
 urlpatterns = [
     path('auth/sign_in/', SignInView.as_view(), name='sign-in'),
@@ -34,5 +34,7 @@ urlpatterns = [
     path('password-reset/request/', PasswordResetRequestView.as_view(), name='password-reset-request'),
     path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='password-reset-confirm'),
     path('auth/google/', GoogleAuthView.as_view(), name='google-auth'),
-    path('notifications/preferences/', NotificationPreferenceView.as_view(), name='notification-preferences')
+    path('notifications/preferences/', NotificationPreferenceView.as_view(), name='notification-preferences'),
+    path('devices/register/', RegisterEndpoint.as_view(), name='device-register-endpoint'),
+    path('devices/unregister/', UnregisterEndpoint.as_view(), name='device-unregister-endpoint')
 ]
