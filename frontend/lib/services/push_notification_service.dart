@@ -11,7 +11,9 @@ class PushNotificationService {
   StreamSubscription<String>? _tokenRefreshSubscription;
 
   Future<void> init() async{
+    print('[FCM] init() started');
     final settings = await _firebaseMessaging.requestPermission(alert: true, badge: true, sound: true);
+    print('[FCM] permission status: ${settings.authorizationStatus}');
 
     if (settings.authorizationStatus == AuthorizationStatus.denied){
       print('Push notification permission denied.');
@@ -20,16 +22,20 @@ class PushNotificationService {
 
     try{
       final token = await _firebaseMessaging.getToken();
+      print('[FCM] FULL TOKEN: $token');
+      print('[FCM] token fetched: ${token != null ? "YES (${token.substring(0, 15)}...)" : "NULL"}');
       if (token != null) {
-        await _notificationService.registerDeviceToken(token);
+        final ok = await _notificationService.registerDeviceToken(token);
+        print('[FCM] registerDeviceToken result: $ok');
       }
 
       await _tokenRefreshSubscription?.cancel();
       _tokenRefreshSubscription = _firebaseMessaging.onTokenRefresh.listen((newToken) {
+        print('[FCM] token refreshed');
         _notificationService.registerDeviceToken(newToken);
       });
     } catch (e) {
-      print('Error initializing push notification: $e');
+      print('init error: $e');
     }
   }
 
