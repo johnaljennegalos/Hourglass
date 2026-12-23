@@ -188,5 +188,59 @@ class NotificationService {
 
   }
 
+  Future<bool> registerDeviceToken(String fcmToken) async {
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot register device token: User is not authenticated.');
+      return false;
+    }
+
+    try {
+      final response = await ApiService.post(
+        '/devices/register/',
+        token: authToken,
+        body: {'token' : fcmToken}
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      } else {
+        print('Device token register failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      print('An error occurred while registering device token: $e');
+      return false;
+    }
+  }
+
+  Future<bool> unregisterDeviceToken(String fcmToken) async {
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot unregister device token: User is not authenticated.');
+      return false;
+    }
+
+    try{
+      final response = await ApiService.post(
+          '/devices/unregister/',
+          token: authToken,
+          body: {'token' : fcmToken}
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      } else {
+        print('Device token unregister failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      print('An error occurred while unregistering device token: $e');
+      return false;
+    }
+  }
+
 
 }
