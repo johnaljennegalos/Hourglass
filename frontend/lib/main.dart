@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hourglass/core/constants/auth_constants.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:hourglass/firebase_options.dart';
+import 'package:hourglass/services/push_notification_service.dart';
 
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
   Widget initialScreen = const WelcomePage();
 
   if (isLoggedIn) {
+    await PushNotificationService.instance.init();
     final role = await AuthService.getSavedRole();
 
     if (role == 'ST') {

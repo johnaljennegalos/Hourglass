@@ -3,6 +3,9 @@ import 'package:hourglass/services/notification_service.dart';
 import 'dart:async';
 
 class PushNotificationService {
+  PushNotificationService._();
+  static final PushNotificationService instance = PushNotificationService._();
+
   final _firebaseMessaging = FirebaseMessaging.instance;
   final _notificationService = NotificationService();
   StreamSubscription<String>? _tokenRefreshSubscription;
