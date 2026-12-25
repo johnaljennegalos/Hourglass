@@ -20,6 +20,7 @@ def send_notification(recipient, title, message, booking=None):
         if tokens:
             multicast_message = messaging.MulticastMessage(
                 notification=messaging.Notification(title=title, body=message),
+                android=messaging.AndroidConfig(priority='high'),
                 tokens=tokens
             )
 
