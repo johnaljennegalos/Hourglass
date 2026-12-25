@@ -126,4 +126,121 @@ class NotificationService {
     }
 
   }
+
+  Future<Map<String, dynamic>?> getPreferences() async {
+
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot fetch notification preferences: User is not authenticated.');
+      return null;
+    }
+
+    try {
+
+      final response = await ApiService.get(
+        '/notifications/preferences/',
+        token: authToken
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return data;
+      } else {
+        print('Notification fetch failed: (${response.statusCode}): ${response.body}');
+        return null;
+      }
+
+    } catch (e) {
+      print('An error occurred while fetching notification preference: $e');
+      return null;
+    }
+  }
+
+  Future<bool> updatePreference(String field, bool value) async {
+
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot update notification preferences: User is not authenticated.');
+      return false;
+    }
+
+    try {
+
+      final response = await ApiService.patch(
+        '/notifications/preferences/',
+        token: authToken,
+        body: {field: value}
+      );
+
+      if(response.statusCode == 200) {
+        return true;
+      } else {
+        print('Notification preference update failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+
+    } catch (e) {
+      print('An error occurred while updating notification preference: $e');
+      return false;
+    }
+
+  }
+
+  Future<bool> registerDeviceToken(String fcmToken) async {
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot register device token: User is not authenticated.');
+      return false;
+    }
+
+    try {
+      final response = await ApiService.post(
+        '/devices/register/',
+        token: authToken,
+        body: {'token' : fcmToken}
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      } else {
+        print('Device token register failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      print('An error occurred while registering device token: $e');
+      return false;
+    }
+  }
+
+  Future<bool> unregisterDeviceToken(String fcmToken) async {
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot unregister device token: User is not authenticated.');
+      return false;
+    }
+
+    try{
+      final response = await ApiService.post(
+          '/devices/unregister/',
+          token: authToken,
+          body: {'token' : fcmToken}
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      } else {
+        print('Device token unregister failed: (${response.statusCode}): ${response.body}');
+        return false;
+      }
+    } catch (e) {
+      print('An error occurred while unregistering device token: $e');
+      return false;
+    }
+  }
+
+
 }

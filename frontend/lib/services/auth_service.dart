@@ -3,6 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../services/api_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hourglass/services/push_notification_service.dart';
 
 class AuthService {
   static String? _accessToken;
@@ -28,6 +29,7 @@ class AuthService {
         await _storage.write(key: 'role', value: responseData['role']);
 
         _accessToken = responseData['access'];
+        await PushNotificationService.instance.init();
 
         // print('Token successfully extracted: $_accessToken');
         return responseData['role'] as String?;
@@ -63,6 +65,8 @@ class AuthService {
 
   static Future<void> logout() async {
     try{
+      await PushNotificationService.instance.cleanupOnLogout();
+
       final String? refreshToken = await _storage.read(key: 'jwt_refresh');
       if(refreshToken != null && _accessToken != null) {
         await ApiService.post(
@@ -181,6 +185,7 @@ class AuthService {
           await _storage.write(key: 'id', value: responseData['id']?.toString());
 
           _accessToken = responseData['access'];
+          await PushNotificationService.instance.init();
         }
         return responseData;
       } else {

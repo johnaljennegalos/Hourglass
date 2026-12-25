@@ -5,6 +5,9 @@ import 'package:hourglass/views/pages/student/student_dashboard.dart';
 import 'package:hourglass/views/pages/welcome_page.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hourglass/core/constants/auth_constants.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:hourglass/firebase_options.dart';
+import 'package:hourglass/services/push_notification_service.dart';
 
 
 Future<void> main() async {
@@ -14,10 +17,13 @@ Future<void> main() async {
       serverClientId: AuthConstants.googleWebClientId,
   );
 
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   final isLoggedIn = await AuthService.tryAutoLogin();
   Widget initialScreen = const WelcomePage();
 
   if (isLoggedIn) {
+    await PushNotificationService.instance.init();
     final role = await AuthService.getSavedRole();
 
     if (role == 'ST') {
