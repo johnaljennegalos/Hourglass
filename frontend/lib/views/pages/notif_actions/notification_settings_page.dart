@@ -14,6 +14,7 @@ class NotificationSettingsPage extends StatefulWidget {
 class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   bool inAppEnabled = true;
   bool emailEnabled = false;
+  bool pushEnabled = true;
   bool isLoading = true;
 
   @override
@@ -41,6 +42,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       setState(() {
         inAppEnabled = data['in_app_enabled'] ?? true;
         emailEnabled = data['email_enabled'] ?? false;
+        pushEnabled = data['push_enabled'] ?? true;
       });
     }
 
@@ -66,6 +68,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
         inAppEnabled = value;
       } else if (field == 'email_enabled') {
         emailEnabled = value;
+      } else if (field == 'push_enabled') {
+        pushEnabled = value;
       }
     });
 
@@ -80,6 +84,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
           inAppEnabled = !value;
         } else if (field == 'email_enabled') {
           emailEnabled = !value;
+        } else if (field == 'push_enabled') {
+          pushEnabled = !value;
         }
       });
 
@@ -118,6 +124,15 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             value: emailEnabled,
             onChanged: (bool newValue) {
               _updatePreference('email_enabled', newValue);
+            },
+          ),
+          Divider(),
+          SwitchListTile(
+            title: Text('Push Notifications'),
+            subtitle: Text('Booking updates on your device'),
+            value: pushEnabled,
+            onChanged: (bool newValue) {
+              _updatePreference('push_enabled', newValue);
             },
           ),
         ],
