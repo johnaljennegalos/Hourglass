@@ -108,32 +108,37 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       body: isLoading ? Center(
         child: CircularProgressIndicator(),
       ) : ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          SwitchListTile(
-            title: Text('In-App Notifications'),
-            subtitle: Text('Alerts inside the app'),
-            value: inAppEnabled,
-            onChanged: (bool newValue) {
-              _updatePreference('in_app_enabled', newValue);
-            },
+          Card(
+            child: SwitchListTile(
+              title: Text('In-App Notifications'),
+              subtitle: Text('Alerts inside the app'),
+              value: inAppEnabled,
+              onChanged: (bool newValue) {
+                _updatePreference('in_app_enabled', newValue);
+              },
+            ),
           ),
-          Divider(),
-          SwitchListTile(
-            title: Text('Email Notifications'),
-            subtitle: Text('Booking updates via email'),
-            value: emailEnabled,
-            onChanged: (bool newValue) {
-              _updatePreference('email_enabled', newValue);
-            },
+          Card(
+            child: SwitchListTile(
+              title: Text('Email Notifications'),
+              subtitle: Text('Booking updates via email'),
+              value: emailEnabled,
+              onChanged: (bool newValue) {
+                _updatePreference('email_enabled', newValue);
+              },
+            ),
           ),
-          Divider(),
-          SwitchListTile(
-            title: Text('Push Notifications'),
-            subtitle: Text('Booking updates on your device'),
-            value: pushEnabled,
-            onChanged: (bool newValue) {
-              _updatePreference('push_enabled', newValue);
-            },
+          Card(
+            child: SwitchListTile(
+              title: Text('Push Notifications'),
+              subtitle: Text('Booking updates on your device'),
+              value: pushEnabled,
+              onChanged: (bool newValue) {
+                _updatePreference('push_enabled', newValue);
+              },
+            ),
           ),
         ],
       ),
