@@ -1,13 +1,69 @@
 import 'package:flutter/material.dart';
 
-class SecuritySettingsPage extends StatelessWidget {
+class SecuritySettingsPage extends StatefulWidget {
   const SecuritySettingsPage({super.key});
+
+  @override
+  State<SecuritySettingsPage> createState() => _SecuritySettingsPageState();
+}
+
+class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
+  bool _isLoading = false;
+
+  @override
+  void initState(){
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Security & Password'),
+        title: const Text('Security & Password'),
+      ),
+      body: _isLoading ? const Center(
+        child: CircularProgressIndicator(),
+      ) : ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.password_sharp, color: Colors.blue,),
+              title: Text('Change Password'),
+              subtitle: Text('Set a new password'),
+              trailing: Icon(Icons.keyboard_arrow_right),
+              // onTap: ,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.link_rounded, color: Colors.blue),
+              title: Text('Connected Account'),
+              subtitle: Text('View connected Google Account'),
+              trailing: Icon(Icons.keyboard_arrow_right),
+              // onTap: ,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.devices_outlined, color: Colors.blue),
+              title: Text('Log Out Of All Devices'),
+              subtitle: Text('Log out of all logged in devices'),
+              trailing: Icon(Icons.keyboard_arrow_right),
+              // onTap: ,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.delete_outline, color: Colors.red),
+              title: Text('Delete Account'),
+              subtitle: Text('Permanently delete your account'),
+              trailing: Icon(Icons.keyboard_arrow_right),
+              textColor: Theme.of(context).colorScheme.error,
+              // onTap: ,
+            ),
+          ),
+        ],
       ),
     );
   }
