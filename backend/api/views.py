@@ -781,3 +781,13 @@ class UnregisterEndpoint(APIView):
             status=status.HTTP_200_OK,
         )
 
+
+
+class SecurityStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(
+            {'email' : request.user.email, 'has_password' : request.user.has_usable_password()},
+            status=status.HTTP_200_OK
+        )
