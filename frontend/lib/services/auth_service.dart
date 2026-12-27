@@ -197,4 +197,22 @@ class AuthService {
     }
   }
 
+  Future<Map<String, dynamic>?> fetchSecurityStatus() async {
+    try {
+      final response = await ApiService.get(
+        '/security/status/'
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        return responseData;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      return null;
+    }
+
+  }
+
 }
