@@ -41,6 +41,38 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
     }
   }
 
+  void _showConnectedAccount() {
+    final signInMethod = _hasPassword ? 'Email & Password' : 'Google Sign-in only (no password)';
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Connected Account'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(decoration: InputDecoration(labelText: _email ?? 'Email not available.')),
+              SizedBox(height: 12),
+              const Text(
+                'Sign-in Method',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(signInMethod),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      }
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,7 +106,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
               title: Text('Connected Account'),
               subtitle: Text('View connected Google Account'),
               trailing: Icon(Icons.keyboard_arrow_right),
-              // onTap: ,
+              onTap: _showConnectedAccount,
             ),
           ),
           Card(
