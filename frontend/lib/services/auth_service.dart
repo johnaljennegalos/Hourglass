@@ -198,10 +198,21 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>?> fetchSecurityStatus() async {
+
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot fetch profile: User is not authenticated.');
+      return null;
+    }
+
     try {
       final response = await ApiService.get(
-        '/security/status/'
+        '/security/status/',
+        token: authToken
       );
+
+      print('${response.statusCode} ${response.body}');
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body) as Map<String, dynamic>;
@@ -210,6 +221,7 @@ class AuthService {
         return null;
       }
     } catch (e) {
+      print(e);
       return null;
     }
 

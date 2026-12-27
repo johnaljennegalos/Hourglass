@@ -53,7 +53,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(decoration: InputDecoration(labelText: _email ?? 'Email not available.')),
+              Text(_email ?? 'Email not available.'),
               SizedBox(height: 12),
               const Text(
                 'Sign-in Method',
