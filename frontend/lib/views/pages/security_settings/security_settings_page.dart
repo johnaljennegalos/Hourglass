@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hourglass/views/pages/auth/forgot_password_page.dart';
+import 'package:hourglass/services/auth_service.dart';
 
 class SecuritySettingsPage extends StatefulWidget {
   const SecuritySettingsPage({super.key});
@@ -9,11 +10,35 @@ class SecuritySettingsPage extends StatefulWidget {
 }
 
 class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
-  bool _isLoading = false;
+  bool _isLoading = true;
+  String? _email;
+  bool _hasPassword = false;
 
   @override
   void initState(){
     super.initState();
+    _loadSecurityStatus();
+  }
+
+  Future<void> _loadSecurityStatus() async {
+    try {
+      final status = await AuthService().fetchSecurityStatus();
+
+      if (!mounted) return;
+
+      if (status != null) {
+        _email = status['email'] as String?;
+        _hasPassword = status['has_password'] as bool? ?? false;
+
+      }
+    } catch (e) {
+      return;
+    } finally {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   @override
