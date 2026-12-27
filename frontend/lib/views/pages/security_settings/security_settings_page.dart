@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hourglass/views/pages/auth/forgot_password_page.dart';
 
 class SecuritySettingsPage extends StatefulWidget {
   const SecuritySettingsPage({super.key});
@@ -32,7 +33,14 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
               title: Text('Change Password'),
               subtitle: Text('Set a new password'),
               trailing: Icon(Icons.keyboard_arrow_right),
-              // onTap: ,
+              onTap: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const ForgotPasswordPage()
+                    )
+                );
+              },
             ),
           ),
           Card(
