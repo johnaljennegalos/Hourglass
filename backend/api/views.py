@@ -21,6 +21,12 @@ from datetime import datetime, timedelta
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
+from fcm_django.models import FCMDevice
+
 
 
 from .serializers import StudentLoginSerializer, StudentRegistrationSerializer, InstructorLoginSerializer, InstructorRegistrationSerializer, InstructorPublicProfileSerializer, ConsultationSlotSerializer, ConsultationBookingSerializer, ConsultationSlotDetailSerializer, StudentBookingHistorySerializer, InstructorRosterSerializer, AttendanceUpdateSerializer, StudentProfileMetricsSerializer, InstructorBookingDetailSerializer, InstructorBookingDecisionSerializer, InstructorAttendanceSerializer, InstructorAnalyticsSerializer, InstructorSelfProfileSerializer, SignInSerializer, NotificationSerializer, StudentSelfProfileSerializer, NotificationMarkReadSerializer, PasswordResetRequestSerializer, PasswordResetConfirmSerializer, GoogleAuthSerializer, NotificationPreferenceSerializer
@@ -789,5 +795,22 @@ class SecurityStatusView(APIView):
     def get(self, request):
         return Response(
             {'email' : request.user.email, 'has_password' : request.user.has_usable_password()},
+            status=status.HTTP_200_OK
+        )
+
+
+class LogoutAllDevicesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        tokens = OutstandingToken.objects.filter(user=request.user)
+
+        for token in tokens:
+            BlacklistedToken.objects.get_or_create(token=token)
+
+        deleted_devices, _ = DeviceToken.objects.filter(user=request.user).delete()
+
+        return Response(
+            {"detail": "Logged out of all devices."},
             status=status.HTTP_200_OK
         )
