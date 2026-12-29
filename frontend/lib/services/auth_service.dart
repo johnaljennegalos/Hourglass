@@ -227,4 +227,32 @@ class AuthService {
 
   }
 
+
+  Future<bool> logoutAllDevices() async {
+    String? authToken = AuthService.accessToken;
+
+    if (authToken == null){
+      print('Cannot log out of all devices: User is not authenticated.');
+      return false;
+    }
+
+    try{
+      final response = await ApiService.post(
+        '/security/logout-all/',
+        token: authToken,
+        body: {}
+      );
+
+      if(response.statusCode == 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      return false;
+    }
+
+
+  }
+
 }
