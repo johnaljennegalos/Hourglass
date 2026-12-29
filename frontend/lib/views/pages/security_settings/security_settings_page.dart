@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hourglass/views/pages/auth/forgot_password_page.dart';
 import 'package:hourglass/services/auth_service.dart';
+import 'package:hourglass/views/pages/sign_in_page.dart';
 
 class SecuritySettingsPage extends StatefulWidget {
   const SecuritySettingsPage({super.key});
@@ -73,6 +74,52 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
     );
   }
 
+  Future<void> _confirmLogoutAllDevices() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Log Out of All Devices?'),
+          content: const Text(
+            'This will sign you out of all other devices as well as this one. '
+                'You will need to log in again to access your account.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Log Out All', style: TextStyle(color: Colors.red),),
+            ),
+          ],
+        );
+      }
+    );
+
+    if (confirmed != true) return;
+
+    final logout = await AuthService().logoutAllDevices();
+
+    if (!mounted) return;
+
+    if (logout) {
+      await AuthService.logout();
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => SignInPage()), (Route<dynamic> route) => false,
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not log out of all devices. Please try again.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,7 +162,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
               title: Text('Log Out Of All Devices'),
               subtitle: Text('Log out of all logged in devices'),
               trailing: Icon(Icons.keyboard_arrow_right),
-              // onTap: ,
+              onTap: _confirmLogoutAllDevices,
             ),
           ),
           Card(
